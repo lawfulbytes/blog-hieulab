@@ -1,0 +1,1 @@
+{"name":"blog-hieulab","private":true,"scripts":{"build":"node src/build.mjs","preview":"npm run build && python3 -m http.server 4173 -d dist","seal":"node src/seal.mjs"},"type":"module"}
