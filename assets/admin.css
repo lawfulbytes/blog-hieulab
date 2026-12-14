@@ -1,16 +1,16 @@
 .admin-wrap{max-width:1080px}
 .admin-header .header-inner{max-width:1080px}
-.admin-wrap .card{display:block;background:var(--paper);border:1px solid var(--border);
-  border-radius:22px;padding:1.5rem 1.6rem;margin:1.2rem 0;box-shadow:var(--shadow)}
-.admin-wrap .card h2{margin-top:.2rem;font-family:var(--serif);font-size:1.45rem}
+.admin-wrap .card{display:block;background:var(--card-bg);border:1px solid var(--border);
+  border-radius:8px;padding:1.5rem 1.6rem;margin:1.2rem 0;box-shadow:var(--shadow)}
+.admin-wrap .card h2{margin-top:.2rem;font-family:var(--font);font-size:1.45rem}
 .admin-wrap label{display:block;font-weight:600;margin:.7rem 0}
 .admin-wrap input[type="text"],.admin-wrap input[type="password"],.admin-wrap input[type="date"],.admin-wrap textarea{
   width:100%;margin-top:.3rem;padding:.7rem .9rem;font-size:1rem;font-weight:400;
-  border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);
+  border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);
   font-family:inherit}
 .admin-wrap textarea{line-height:1.65;resize:vertical;min-height:320px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.status{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:.7rem 1rem;margin:.6rem 0}
+.status{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:.7rem 1rem;margin:.6rem 0}
 .status.ok{border-color:#16a34a}
 .status.err{border-color:#dc2626;color:#dc2626}
 .actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
@@ -21,16 +21,16 @@
 .guide summary{cursor:pointer;font-weight:700;color:var(--accent)}
 .guide ol{padding-left:1.3rem}
 .guide code{background:var(--code-bg);padding:.05rem .35rem;border-radius:6px}
-.visibility{border:1px solid var(--border);border-radius:12px;margin:.8rem 0;padding:.6rem 1rem}
+.visibility{border:1px solid var(--border);border-radius:6px;margin:.8rem 0;padding:.6rem 1rem}
 .visibility legend{font-weight:700;padding:0 .4rem}
 .admin-wrap label.radio{display:block;font-weight:400;margin:.35rem 0;cursor:pointer}
 .toolbar{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0 .2rem}
-.toolbar button{background:var(--surface);color:var(--text);border:1px solid var(--border);
+.toolbar button{background:var(--card-bg);color:var(--text);border:1px solid var(--border);
   border-radius:9px;padding:.4rem .7rem;cursor:pointer;font-size:.95rem}
 .toolbar button:hover{border-color:var(--accent)}
 .editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start}
 .preview-label{display:block;font-weight:600;margin:.7rem 0 .3rem}
-.preview{border:1px solid var(--border);border-radius:12px;background:var(--bg);
+.preview{border:1px solid var(--border);border-radius:6px;background:var(--bg);
   padding:.4rem 1.1rem;min-height:320px;overflow-wrap:anywhere}
 .preview img{max-width:100%}
 .post-row{display:flex;justify-content:space-between;gap:.8rem;align-items:center;
@@ -47,3 +47,10 @@
   .admin-wrap textarea{min-height:240px}
   .preview{min-height:160px}
 }
+
+/* Header admin đồng bộ hero Butterfly */
+.admin-header{min-height:220px}
+.admin-header .header-inner{position:relative;z-index:5;max-width:1080px;margin:0 auto;padding:70px 20px 30px;color:#fff}
+.admin-header .brand{color:#fff;font-size:1.6rem;font-weight:700;display:flex;gap:.6rem;align-items:center}
+.admin-header .brand-mark{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:rgba(255,255,255,.2);color:#fff}
+.admin-header .brand small{display:block;font-size:.75rem;font-weight:400;opacity:.85}

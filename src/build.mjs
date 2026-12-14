@@ -130,7 +130,7 @@ function decryptSealed(password, sealed) {
 }
 
 // ---- Template ----
-function layout({ title, desc = SITE.description, body, depth = 0, extraHead = '' }) {
+function layout({ title, desc = SITE.description, body, depth = 0, extraHead = '', hero = null }) {
   const p = '../'.repeat(depth);
   return `<!doctype html>
 <html lang="vi">
@@ -146,23 +146,26 @@ ${extraHead}
 </head>
 <body>
 <div id="reading-progress" aria-hidden="true"></div>
-<header class="site-header"><div class="header-inner">
-  <a class="brand" href="${p}index.html"><span class="brand-mark">${esc(SITE.title.trim().charAt(0) || 'B')}</span><span>${esc(SITE.title)}<small>Ghi chép cá nhân</small></span></a>
-  <nav aria-label="Điều hướng chính">
-    <a href="${p}index.html">Bài viết</a>
-    <a href="${p}tags.html">Thẻ</a>
-    <a href="${p}search.html">Tìm kiếm</a>
-    <a href="${p}private.html">🔒 Riêng tư</a>
-    <a href="${p}admin.html">✍️ Viết bài</a>
-    <button id="theme-toggle" type="button" aria-label="Đổi giao diện sáng/tối">🌙</button>
+<header class="site-header${hero ? ' full-page' : ''}">
+  <nav id="nav" aria-label="Điều hướng chính">
+    <a class="brand" href="${p}index.html">${esc(SITE.title)}</a>
+    <div class="menus">
+      <a href="${p}index.html">🏠 Trang chủ</a>
+      <a href="${p}tags.html">🏷️ Thẻ</a>
+      <a href="${p}search.html">🔍 Tìm kiếm</a>
+      <a href="${p}private.html">🔒 Riêng tư</a>
+      <a href="${p}admin.html">✍️ Viết bài</a>
+      <button id="theme-toggle" type="button" aria-label="Đổi giao diện sáng/tối">🌙</button>
+    </div>
   </nav>
-</div></header>
-<main class="wrap">
+  ${hero ? `<div id="site-info"><h1 id="site-title">${esc(hero.title)}</h1><div id="site-subtitle">${esc(hero.subtitle || '')}</div></div><a id="scroll-down" href="#content-inner" aria-label="Cuộn xuống">⌄</a>` : ''}
+</header>
+<main class="wrap" id="content-inner">
 ${body}
 </main>
 <footer class="site-footer"><div class="footer-inner">
-  <span>© ${new Date().getFullYear()} ${esc(SITE.author)} · ${esc(SITE.title)}</span>
-  <span>Bài công khai ai cũng đọc được · Bài riêng tư đã mã hóa · <a href="${p}rss.xml">RSS</a></span>
+  <span>© ${new Date().getFullYear()} By ${esc(SITE.author)}</span>
+  <span>${esc(SITE.title)} · Bài công khai ai cũng đọc được · Bài riêng tư đã mã hóa · <a href="${p}rss.xml">RSS</a></span>
 </div></footer>
 <button id="back-top" type="button" aria-label="Về đầu trang">↑</button>
 <script src="${p}assets/app.js"></script>
@@ -188,19 +191,19 @@ function excerpt(post, len = 280) {
 function tagLinks(post, p) {
   return post.meta.tags.length ? ' ' + post.meta.tags.map((t) => `<a class="tag" href="${p}tags/${slugify(t)}.html">#${esc(t)}</a>`).join(' ') : '';
 }
-function postCard(post, depth = 0) {
+function postCard(post, depth = 0, idx = 0) {
   const p = '../'.repeat(depth);
-  const dt = new Date(post.meta.date + 'T00:00:00');
   const cover = coverImage(post);
-  return `<article class="card">
-  <div class="card-date"><strong>${isNaN(dt) ? '—' : String(dt.getDate()).padStart(2, '0')}</strong><span>${isNaN(dt) ? '' : 'Th' + (dt.getMonth() + 1) + ' · ' + dt.getFullYear()}</span></div>
-  <div>
-    <h2><a href="${p}posts/${post.slug}.html">${esc(post.meta.title)}</a></h2>
-    <p class="meta">${fmtDate(post.meta.date)} · ${readingMinutes(post)} phút đọc${tagLinks(post, p)}</p>
-    <p>${esc(excerpt(post))}</p>
-    <a class="read-link" href="${p}posts/${post.slug}.html">Đọc bài viết →</a>
+  const coverHtml = cover
+    ? `<img src="${esc(cover)}" alt="" loading="lazy">`
+    : `<span class="cover-fallback">${esc(post.meta.title.trim().charAt(0) || 'B')}</span>`;
+  return `<article class="recent-post-item${idx % 2 ? ' right' : ''}">
+  <a class="post-cover" href="${p}posts/${post.slug}.html">${coverHtml}</a>
+  <div class="recent-post-info">
+    <a class="article-title" href="${p}posts/${post.slug}.html">${esc(post.meta.title)}</a>
+    <div class="article-meta-wrap"><span>🗓️ ${fmtDate(post.meta.date)}</span><span class="article-meta-separator">|</span><span>⏱️ ${readingMinutes(post)} phút đọc</span>${tagLinks(post, p)}</div>
+    <div class="content">${esc(excerpt(post, 220))}</div>
   </div>
-  ${cover ? `<img class="card-cover" src="${esc(cover)}" alt="" loading="lazy">` : ''}
 </article>`;
 }
 function calendarHtml(posts) {
@@ -223,17 +226,36 @@ function calendarHtml(posts) {
 <tbody>${rows.join('')}</tbody></table>`;
 }
 function sidebarHtml(posts, tagMap) {
-  const recent = posts.slice(0, 6).map((post) => {
+  const recent = posts.slice(0, 5).map((post) => {
     const cover = coverImage(post);
-    return `<div class="recent-item"><span class="recent-thumb">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy">` : esc(post.meta.title.trim().charAt(0) || 'B')}</span>
-<span><a href="posts/${post.slug}.html">${esc(post.meta.title)}</a><time>${fmtDate(post.meta.date)}</time></span></div>`;
+    return `<div class="aside-list-item"><a class="thumbnail" href="posts/${post.slug}.html">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy">` : `<span class="cover-fallback small">${esc(post.meta.title.trim().charAt(0) || 'B')}</span>`}</a>
+<span class="content"><a class="title" href="posts/${post.slug}.html">${esc(post.meta.title)}</a><time>${post.meta.date}</time></span></div>`;
   }).join('');
   const tags = [...tagMap.entries()].sort((a, b) => b[1].length - a[1].length)
-    .map(([t, list]) => `<a class="tag" href="tags/${slugify(t)}.html">#${esc(t)} (${list.length})</a>`).join('');
-  return `<aside class="sidebar">
-  <section class="side-card"><h3>Bài viết mới</h3>${recent || '<p class="meta">Chưa có bài nào.</p>'}</section>
-  <section class="side-card">${calendarHtml(posts)}</section>
-  ${tags ? `<section class="side-card"><h3>Thẻ</h3><div class="tag-cloud">${tags}</div></section>` : ''}
+    .map(([t, list]) => `<a href="tags/${slugify(t)}.html">${esc(t)} <sup>${list.length}</sup></a>`).join('');
+  const months = new Map();
+  for (const post of posts) {
+    const d = new Date(post.meta.date + 'T00:00:00');
+    if (isNaN(d)) continue;
+    const key = d.toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' });
+    months.set(key, (months.get(key) || 0) + 1);
+  }
+  const archives = [...months.entries()].map(([m, n]) =>
+    `<li class="card-archive-list-item"><a href="index.html"><span class="card-archive-list-date">${esc(m)}</span><span class="card-archive-list-count">${n}</span></a></li>`).join('');
+  return `<aside class="sidebar" id="aside-content">
+  <section class="card-widget card-info">
+    <div class="avatar">${esc(SITE.author.trim().charAt(0) || 'H')}</div>
+    <div class="author-info-name">${esc(SITE.author)}</div>
+    <div class="author-info-description">${esc(SITE.description)}</div>
+    <div class="site-data"><a href="index.html"><span class="headline">Bài viết</span><span class="length-num">${posts.length}</span></a><a href="tags.html"><span class="headline">Thẻ</span><span class="length-num">${tagMap.size}</span></a></div>
+    <a class="card-info-btn" href="admin.html">✍️ Viết bài mới</a>
+  </section>
+  <section class="card-widget"><h3 class="item-headline">📣 Thông báo</h3><div class="announcement">${esc(SITE.title)} — bài công khai ai cũng đọc được, bài riêng tư đã mã hóa, chỉ chủ blog mở được.</div></section>
+  <section class="card-widget"><h3 class="item-headline">🕘 Bài viết mới</h3><div class="aside-list">${recent || '<p class="meta">Chưa có bài nào.</p>'}</div></section>
+  ${archives ? `<section class="card-widget"><h3 class="item-headline">🗄️ Lưu trữ</h3><ul class="card-archive-list">${archives}</ul></section>` : ''}
+  ${tags ? `<section class="card-widget"><h3 class="item-headline">🏷️ Thẻ</h3><div class="card-tag-cloud">${tags}</div></section>` : ''}
+  <section class="card-widget">${calendarHtml(posts)}</section>
+  <section class="card-widget"><h3 class="item-headline">📊 Thông tin</h3><div class="webinfo"><div class="webinfo-item"><span>Bài viết :</span><span>${posts.length}</span></div><div class="webinfo-item"><span>Thẻ :</span><span>${tagMap.size}</span></div><div class="webinfo-item"><span>Cập nhật :</span><span>${posts[0] ? fmtDate(posts[0].meta.date) : '—'}</span></div></div></section>
 </aside>`;
 }
 
@@ -293,35 +315,14 @@ for (const p of publicPosts) for (const t of p.meta.tags) {
   tagMap.get(t).push(p);
 }
 
-// Trang chủ: bài mới nhất nổi bật + danh sách trích đoạn + cột bên
-const featured = publicPosts[0];
-const featuredCover = featured ? coverImage(featured) : '';
+// Trang chủ: hero toàn màn hình + danh sách thẻ bài + cột bên (phong cách Butterfly)
 fs.writeFileSync(path.join(dist, 'index.html'), layout({
   title: 'Trang chủ', depth: 0,
-  body: `<section class="hero">
-  <p class="eyebrow">${esc(SITE.author)} · Nhật ký &amp; ghi chép</p>
-  <h1 class="page-title">Bài viết.</h1>
-  <p class="lead">${esc(SITE.description)}</p>
-  <div class="hero-stats">
-    <span><strong>${publicPosts.length}</strong>bài công khai</span>
-    <span><strong>${tagMap.size}</strong>thẻ</span>
-    <span><strong>${featured ? fmtDate(featured.meta.date) : '—'}</strong>bài mới nhất</span>
-  </div>
-</section>
-${featured ? `<article class="featured">
-  <div class="featured-body">
-    <p class="eyebrow">Bài mới nhất · ${fmtDate(featured.meta.date)}</p>
-    <h2><a href="posts/${featured.slug}.html">${esc(featured.meta.title)}</a></h2>
-    <p>${esc(excerpt(featured, 420))}</p>
-    <p class="meta">${readingMinutes(featured)} phút đọc${tagLinks(featured, '')}</p>
-    <a class="read-link" href="posts/${featured.slug}.html">Đọc bài viết →</a>
-  </div>
-  <div class="featured-cover">${featuredCover ? `<img src="${esc(featuredCover)}" alt="">` : esc(featured.meta.title.trim().charAt(0) || 'B')}</div>
-</article>` : '<p>Chưa có bài công khai nào.</p>'}
-<div class="home-grid">
-  <section>
-    <div class="section-label"><h2>Tất cả bài viết</h2></div>
-    ${publicPosts.length ? publicPosts.map((p) => postCard(p)).join('\n') : '<p>Chưa có bài công khai nào.</p>'}
+  hero: { title: SITE.title, subtitle: SITE.description },
+  body: `<div class="home-grid">
+  <section id="recent-posts">
+    <h1 class="home-heading">Bài viết.</h1>
+    ${publicPosts.length ? publicPosts.map((post, i) => postCard(post, 0, i)).join('\n') : '<p>Chưa có bài công khai nào.</p>'}
   </section>
   ${sidebarHtml(publicPosts, tagMap)}
 </div>`,
@@ -336,6 +337,7 @@ publicPosts.forEach((post, idx) => {
   const related = publicPosts.filter((p) => p !== post && p.meta.tags.some((t) => post.meta.tags.includes(t))).slice(0, 3);
   fs.writeFileSync(path.join(dist, 'posts', `${post.slug}.html`), layout({
     title: post.meta.title, desc: post.meta.description || plainText(post.body).slice(0, 160), depth: 1,
+    hero: { title: post.meta.title, subtitle: `${fmtDate(post.meta.date)} · ${readingMinutes(post)} phút đọc · ${SITE.author}` },
     body: `<article class="post">
 <p class="breadcrumb"><a href="../index.html">Bài viết</a> / ${esc(post.meta.title)}</p>
 <header class="post-head">
@@ -345,10 +347,10 @@ publicPosts.forEach((post, idx) => {
   <p class="meta">${esc(SITE.author)}${tagLinks(post, '../')}</p>
 </header>
 <div class="post-layout${tocHtml ? '' : ' no-toc'}">
-  <div class="content">${post.html}</div>
+  <div class="content article-container">${post.html}</div>
   ${tocHtml}
 </div>
-${related.length ? `<section class="narrow"><div class="section-label"><h2>Đọc tiếp cùng chủ đề</h2></div>${related.map((p) => postCard(p, 1)).join('\n')}</section>` : ''}
+${related.length ? `<section class="narrow"><div class="section-label"><h2>Đọc tiếp cùng chủ đề</h2></div>${related.map((p, i) => postCard(p, 1, i)).join('\n')}</section>` : ''}
 <nav class="post-nav" aria-label="Bài trước và bài sau">
   ${older ? `<a href="${older.slug}.html"><small>← Bài cũ hơn</small>${esc(older.meta.title)}</a>` : '<span></span>'}
   ${newer ? `<a class="next" href="${newer.slug}.html"><small>Bài mới hơn →</small>${esc(newer.meta.title)}</a>` : '<span></span>'}
@@ -368,7 +370,7 @@ for (const [tag, list] of tagMap) {
   fs.writeFileSync(path.join(dist, 'tags', `${slugify(tag)}.html`), layout({
     title: `#${tag}`, depth: 1,
     body: `<div class="narrow"><p class="breadcrumb"><a href="../tags.html">Thẻ</a> / #${esc(tag)}</p>
-<p class="eyebrow">${list.length} bài viết</p><h1 class="page-title">#${esc(tag)}</h1>${list.map((p) => postCard(p, 1)).join('\n')}</div>`,
+<p class="eyebrow">${list.length} bài viết</p><h1 class="page-title">#${esc(tag)}</h1>${list.map((p, i) => postCard(p, 1, i)).join('\n')}</div>`,
   }));
 }
 
