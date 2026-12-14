@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Viết bài · Blog HieuLab</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/admin.css">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header class="site-header admin-header">
+  <a class="brand" href="index.html">Blog HieuLab</a>
+  <nav>
+    <a href="index.html">Xem blog</a>
+    <a href="private.html">🔒 Riêng tư</a>
+    <button id="theme-toggle" type="button" aria-label="Đổi giao diện sáng/tối">🌙</button>
+  </nav>
+</header>
+
+<main class="wrap admin-wrap">
+  <h1 class="page-title">✍️ Viết bài</h1>
+  <p class="lead">Viết trực tiếp trên web rồi bấm Đăng — bài được đẩy lên GitHub, khoảng 1 phút sau blog tự cập nhật.</p>
+
+  <!-- Kết nối GitHub -->
+  <section class="card" id="connect-card">
+    <h2>1. Kết nối GitHub</h2>
+    <div id="connect-status" class="status">Chưa kết nối.</div>
+    <div class="grid2">
+      <label>Tài khoản GitHub
+        <input id="cfg-owner" type="text" value="lawfulbytes" autocomplete="off">
+      </label>
+      <label>Tên repo blog
+        <input id="cfg-repo" type="text" value="blog-hieulab" autocomplete="off">
+      </label>
+    </div>
+    <label>Token GitHub (dán một lần, chỉ lưu trong trình duyệt này)
+      <input id="cfg-token" type="password" placeholder="github_pat_..." autocomplete="off">
+    </label>
+    <p class="actions">
+      <button class="btn" id="btn-connect" type="button">Kết nối &amp; lưu token</button>
+      <button class="btn ghost" id="btn-logout" type="button" hidden>Đăng xuất (xoá token)</button>
+    </p>
+    <details class="guide">
+      <summary>Chưa có token? Cách tạo token từng bước</summary>
+      <ol>
+        <li>Mở <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens?type=beta</a> (đăng nhập GitHub của bạn nếu được hỏi).</li>
+        <li>Bấm <strong>Generate new token</strong>.</li>
+        <li><strong>Token name</strong>: ghi tuỳ ý, ví dụ <code>viet-bai-blog</code>.</li>
+        <li><strong>Expiration</strong>: chọn thời hạn, ví dụ 90 days hoặc 1 year (hết hạn thì tạo token mới dán lại).</li>
+        <li><strong>Repository access</strong>: chọn <strong>Only select repositories</strong> → chọn repo <code>blog-hieulab</code>.</li>
+        <li><strong>Permissions → Repository permissions</strong>: tìm mục <strong>Contents</strong> → chọn <strong>Read and write</strong>. Các mục khác để nguyên No access.</li>
+        <li>Bấm <strong>Generate token</strong>, sao chép token hiện ra (chỉ hiện một lần) rồi dán vào ô Token ở trên.</li>
+      </ol>
+      <p>Token này chỉ ghi được vào đúng repo blog. Nó được lưu trong trình duyệt của bạn và chỉ gửi tới <code>api.github.com</code>, không gửi đi nơi nào khác. Đừng dùng máy lạ; dùng xong máy không phải của mình thì bấm Đăng xuất.</p>
+    </details>
+  </section>
+
+  <!-- Soạn bài -->
+  <section class="card" id="editor-card">
+    <h2>2. Soạn bài</h2>
+    <div id="editing-note" class="status" hidden></div>
+    <label>Tiêu đề
+      <input id="f-title" type="text" placeholder="Tiêu đề bài viết">
+    </label>
+    <div class="grid2">
+      <label>Ngày
+        <input id="f-date" type="date">
+      </label>
+      <label>Thẻ (cách nhau dấu phẩy)
+        <input id="f-tags" type="text" placeholder="nhật ký, công việc">
+      </label>
+    </div>
+    <label>Mô tả ngắn (hiện ở trang chủ, tuỳ chọn)
+      <input id="f-desc" type="text" placeholder="Một câu tóm tắt bài">
+    </label>
+
+    <fieldset class="visibility">
+      <legend>Bài này là</legend>
+      <label class="radio"><input type="radio" name="visibility" value="public" checked> 🌐 Công khai — mọi người đọc được</label>
+      <label class="radio"><input type="radio" name="visibility" value="private"> 🔒 Riêng tư — mã hóa bằng mật khẩu blog, chỉ bạn đọc</label>
+    </fieldset>
+    <label id="blog-password-wrap" hidden>Mật khẩu blog (để mã hóa bài riêng tư, không lưu lại)
+      <input id="f-blog-password" type="password" placeholder="Mật khẩu mở bài riêng tư" autocomplete="off">
+    </label>
+
+    <div class="toolbar" role="toolbar" aria-label="Định dạng">
+      <button type="button" data-md="bold" title="In đậm"><strong>B</strong></button>
+      <button type="button" data-md="italic" title="In nghiêng"><em>I</em></button>
+      <button type="button" data-md="h2" title="Tiêu đề mục">H2</button>
+      <button type="button" data-md="h3" title="Tiêu đề nhỏ">H3</button>
+      <button type="button" data-md="link" title="Chèn liên kết">🔗</button>
+      <button type="button" data-md="quote" title="Trích dẫn">❝</button>
+      <button type="button" data-md="list" title="Danh sách">• Danh sách</button>
+      <button type="button" data-md="code" title="Khối code">&lt;/&gt;</button>
+      <button type="button" id="btn-image" title="Tải ảnh lên và chèn vào bài">🖼️ Chèn ảnh</button>
+      <input id="f-image" type="file" accept="image/*" hidden>
+    </div>
+
+    <div class="editor-grid">
+      <label class="editor-col">Nội dung (Markdown)
+        <textarea id="f-body" rows="18" placeholder="Viết nội dung ở đây…&#10;&#10;## Tiêu đề mục&#10;Đoạn văn. **Chữ đậm**, *chữ nghiêng*."></textarea>
+      </label>
+      <div class="editor-col">
+        <span class="preview-label">Xem trước</span>
+        <div id="preview" class="preview content"><p class="meta">Nội dung xem trước sẽ hiện ở đây.</p></div>
+      </div>
+    </div>
+    <p class="meta" id="draft-note">Nháp tự lưu trong trình duyệt này.</p>
+
+    <p class="actions">
+      <button class="btn big" id="btn-publish" type="button">🚀 Đăng bài</button>
+      <button class="btn ghost" id="btn-new" type="button">Bài mới (xoá nháp)</button>
+    </p>
+    <div id="publish-status" class="status" hidden></div>
+  </section>
+
+  <!-- Danh sách bài -->
+  <section class="card" id="list-card">
+    <h2>3. Bài đã đăng</h2>
+    <p class="actions"><button class="btn ghost" id="btn-refresh" type="button">↻ Tải danh sách từ GitHub</button></p>
+    <div id="post-list"><p class="meta">Kết nối GitHub ở bước 1 rồi bấm Tải danh sách.</p></div>
+  </section>
+</main>
+
+<footer class="site-footer">Trang viết bài chỉ dành cho chủ blog. Token và nháp nằm trong trình duyệt của bạn; bài riêng tư được mã hóa ngay trên máy này trước khi đẩy lên GitHub.</footer>
+<script src="assets/app.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

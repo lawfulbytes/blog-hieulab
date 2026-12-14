@@ -4,7 +4,16 @@ Blog cá nhân tĩnh, deploy GitHub Pages. **Bài nào để công khai mọi ng
 
 ## Cách viết bài
 
-### Bài công khai
+### Viết trực tiếp trên web (dễ nhất)
+
+Mở trang **`/admin.html`** của blog (ví dụ `https://lawfulbytes.github.io/blog-hieulab/admin.html`):
+
+1. Tạo token GitHub một lần theo hướng dẫn ngay trên trang: vào [github.com/settings/tokens?type=beta](https://github.com/settings/tokens?type=beta) → Generate new token → Repository access chọn **Only select repositories** → repo `blog-hieulab` → Permissions → **Contents: Read and write** → Generate token. Dán token vào trang admin, bấm **Kết nối** (token chỉ lưu trong trình duyệt của bạn, chỉ gửi tới `api.github.com`).
+2. Viết tiêu đề, thẻ, nội dung Markdown, xem trước trực tiếp bên cạnh; nút **Chèn ảnh** tải ảnh lên `public/images/` và chèn vào bài. Nháp tự lưu trong trình duyệt.
+3. Chọn **Công khai** hoặc **Riêng tư** (riêng tư nhập thêm mật khẩu blog — bài được mã hóa AES-256-GCM ngay trên trình duyệt, chỉ bản mã hóa `posts-sealed/*.json` được đẩy lên GitHub).
+4. Bấm **Đăng bài**, chờ khoảng 1 phút blog tự cập nhật. Mục **Bài đã đăng** trên trang admin cho phép sửa/xoá bài (bài riêng tư nhập mật khẩu blog để mở sửa).
+
+### Bài công khai (viết file thủ công)
 
 Tạo file Markdown trong `posts/`, đặt tên dạng `2026-12-14-ten-bai.md`:
 
