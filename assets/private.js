@@ -28,7 +28,11 @@
       for (const b of blobs) posts.push(await decrypt(b, password));
       form.hidden = true;
       const showList = () => {
-        area.innerHTML = posts.map((p, i) => `<article class="card private-item" data-i="${i}"><h2>${esc(p.title)}</h2><p class="meta">${esc(p.date)}${p.tags?.length ? ' · ' + p.tags.map((t) => '#' + esc(t)).join(' ') : ''}</p></article>`).join('')
+        area.innerHTML = posts.map((p, i) => {
+          const d = new Date(p.date + 'T00:00:00');
+          return `<article class="card private-item" data-i="${i}"><div class="card-date"><strong>${isNaN(d) ? '—' : String(d.getDate()).padStart(2, '0')}</strong><span>${isNaN(d) ? '' : 'Th' + (d.getMonth() + 1) + ' · ' + d.getFullYear()}</span></div>
+<div><h2>${esc(p.title)}</h2><p class="meta">${esc(p.date)}${p.tags?.length ? ' ' + p.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join(' ') : ''}</p><span class="read-link">Mở bài riêng tư →</span></div></article>`;
+        }).join('')
           + '<p><button class="btn" id="lock-btn" type="button">🔒 Khóa lại</button></p>';
         area.querySelectorAll('.private-item').forEach((el) => el.addEventListener('click', () => {
           const p = posts[+el.dataset.i];

@@ -10,16 +10,20 @@
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<header class="site-header admin-header">
-  <a class="brand" href="index.html">Blog HieuLab</a>
-  <nav>
-    <a href="index.html">Xem blog</a>
+<div id="reading-progress" aria-hidden="true"></div>
+<header class="site-header admin-header"><div class="header-inner">
+  <a class="brand" href="index.html"><span class="brand-mark">B</span><span>Blog HieuLab<small>Ghi chép cá nhân</small></span></a>
+  <nav aria-label="Điều hướng chính">
+    <a href="index.html">Bài viết</a>
+    <a href="tags.html">Thẻ</a>
+    <a href="search.html">Tìm kiếm</a>
     <a href="private.html">🔒 Riêng tư</a>
     <button id="theme-toggle" type="button" aria-label="Đổi giao diện sáng/tối">🌙</button>
   </nav>
-</header>
+</div></header>
 
 <main class="wrap admin-wrap">
+  <p class="eyebrow">Khu vực của chủ blog</p>
   <h1 class="page-title">✍️ Viết bài</h1>
   <p class="lead">Viết trực tiếp trên web rồi bấm Đăng — bài được đẩy lên GitHub, khoảng 1 phút sau blog tự cập nhật.</p>
 
@@ -124,7 +128,11 @@
   </section>
 </main>
 
-<footer class="site-footer">Trang viết bài chỉ dành cho chủ blog. Token và nháp nằm trong trình duyệt của bạn; bài riêng tư được mã hóa ngay trên máy này trước khi đẩy lên GitHub.</footer>
+<footer class="site-footer"><div class="footer-inner">
+  <span>Trang viết bài chỉ dành cho chủ blog.</span>
+  <span>Token và nháp nằm trong trình duyệt của bạn; bài riêng tư được mã hóa ngay trên máy này trước khi đẩy lên GitHub.</span>
+</div></footer>
+<button id="back-top" type="button" aria-label="Về đầu trang">↑</button>
 <script src="assets/app.js"></script>
 <script src="assets/admin.js"></script>
 </body>
